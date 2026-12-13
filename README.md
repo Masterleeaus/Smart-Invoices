@@ -9,8 +9,8 @@ Smart Invoices is a modular invoicing and payments plugin for small businesses. 
 The product follows the ecosystem's shared commercial model:
 
 - **Free plugin** — useful invoicing and payment management, with a small collection of included **Smart Tasks**.
-- **AI Assistant** — hosted intelligence and more capable Smart Tasks that help the owner complete invoicing and payment work.
-- **AI Team** — advanced, coordinated and delegated Smart Tasks that can operate across approved financial workflows.
+- **AI Assistant** — one reactive AI that responds when the user asks for help or initiates a task. It assists the owner but does not independently monitor the business or proactively decide what to do.
+- **AI Team** — a proactive, predictive team of specialised AIs that monitors authorised business activity, identifies needs and opportunities, anticipates problems, and coordinates Smart Tasks across approved workflows.
 
 The customer-facing feature family is called **Smart Tasks**. A Smart Task may be deterministic automation, an AI-assisted action, or an AI-agent workflow. Customers should not need to understand the underlying implementation to use it.
 
@@ -67,7 +67,7 @@ Free AI actions must be explicitly initiated, length-limited, metered server-sid
 
 ### AI Assistant — hosted upgrade
 
-AI Assistant helps the business owner complete individual tasks and make sense of their invoicing workload.
+AI Assistant is one AI. It is reactive: it responds when the user asks a question, requests help or initiates a Smart Task. It does not independently monitor the business, predict what needs doing or start work without a user request. The user remains in control of when and why the AI acts.
 
 Planned Smart Tasks:
 
@@ -86,7 +86,7 @@ The owner remains in control of financial decisions and consequential actions. A
 
 ### AI Team — advanced hosted upgrade
 
-AI Team adds coordinated agents and delegated workflows, within explicit business rules and permissions.
+AI Team is proactive and predictive. It is a team of specialised AIs that work together, monitor authorised business activity, identify patterns and emerging needs, anticipate issues and opportunities, and initiate or coordinate useful Smart Tasks within the business's configured rules and permissions. The team does not wait for the owner to ask about every task; it can bring important work to the owner's attention and carry out pre-authorised actions.
 
 Planned Smart Tasks:
 
@@ -101,12 +101,14 @@ Planned Smart Tasks:
 - Provide team assignment, approval and audit workflows.
 - Coordinate with other enabled products when an authorised workflow spans enquiries, quotes, jobs and invoices.
 
-AI Team is not simply a larger AI allowance. Its distinction is the ability to coordinate and carry out more of the workflow, with defined boundaries, approvals and audit records.
+AI Team is not simply a larger AI allowance or the same assistant with more tools. The distinction is the operating model: AI Assistant is one reactive AI; AI Team is a proactive, predictive team of AIs. Team members can specialise, share findings, coordinate Smart Tasks and act on emerging conditions. Financially consequential actions remain subject to configured permissions, approval thresholds and auditable controls.
 
 ### Tier design principles
 
 - Smart Tasks are the common feature language across Free, AI Assistant and AI Team.
 - A task can be automated, AI-assisted or agent-driven; the task's value to the customer matters more than its implementation type.
+- AI Assistant Smart Tasks are user-initiated and reactive, powered by one AI.
+- AI Team Smart Tasks can be proactive and predictive, coordinated by a team of specialised AIs that monitor authorised signals and act within configured boundaries.
 - Entitlements, usage limits and provider costs are enforced by hosted services, not trusted to the WordPress client.
 - Payment processing fees are separate from plugin subscription pricing.
 - Avoid artificial limits on ordinary manual invoicing that make the free product unusable. Paid upgrades should sell meaningful automation and business outcomes.
@@ -331,7 +333,7 @@ This is a proposed entitlement map, not a claim that every task is implemented. 
 2. The configured Smart Task checks suppression, communication preferences, invoice status and reminder history.
 3. Free tier sends an approved standard reminder according to configured rules.
 4. AI Assistant may prepare a context-aware draft for review or use within approved limits.
-5. AI Team may coordinate a staged follow-up workflow under the business's explicit policy.
+5. AI Assistant can prepare a follow-up when the user requests it. AI Team can proactively monitor overdue accounts, predict which need attention and coordinate a staged follow-up workflow under the business's explicit policy.
 6. Payments, disputes, customer replies and manual intervention stop or redirect the workflow as appropriate.
 7. Every action is recorded with an audit receipt.
 
@@ -413,6 +415,7 @@ The target shared-platform architecture described by Central is one physical Pos
 ### Phase 2 — AI Assistant
 
 - Connect Central entitlements and Supercharged hosted execution.
+- Deliver one reactive AI that acts in response to user requests and explicitly initiated Smart Tasks.
 - Add job/quote-to-invoice drafting.
 - Add invoice explanation, description assistance and payment matching assistance.
 - Add receivables summaries and exception detection.
@@ -420,6 +423,9 @@ The target shared-platform architecture described by Central is one physical Pos
 
 ### Phase 3 — AI Team
 
+- Add a proactive, predictive team of specialised accounts-receivable agents.
+- Add authorised monitoring, signal detection and anticipation of overdue-payment risks and workflow needs.
+- Enable agents to share findings and coordinate Smart Tasks without waiting for an individual user prompt.
 - Add coordinated accounts-receivable agents.
 - Add configurable follow-up and escalation policies.
 - Add discrepancy investigation and cash-flow intelligence.
