@@ -6,11 +6,11 @@
 
 Smart Invoices is a modular invoicing and payments plugin for small businesses. It gives businesses a practical way to create and send invoices, record and collect payments, track what is outstanding, and automate routine accounts-receivable work.
 
-The product follows the ecosystem's shared commercial model:
+The product follows one shared three-tier model across the ecosystem:
 
-- **Free plugin** — useful invoicing and payment management, with a small collection of included **Smart Tasks**.
-- **AI Assistant** — one reactive AI that responds when the user asks for help or initiates a task. It assists the owner but does not independently monitor the business or proactively decide what to do.
-- **AI Team** — a proactive, predictive team of specialised AIs that monitors authorised business activity, identifies needs and opportunities, anticipates problems, and coordinates Smart Tasks across approved workflows.
+1. **Free — Smart Tasks:** the useful core invoicing product, with Smart Tasks that automate routine work. Tasks may be deterministic or use bounded AI where appropriate; ordinary manual invoicing and deterministic features should not be artificially restricted.
+2. **Tier 1 — AI Assistant:** one reactive AI. It waits for the user to ask, then answers, analyses or performs the requested task. It does not independently monitor the business, predict needs or initiate unprompted work.
+3. **Tier 2 — AI Team:** a proactive, predictive team of specialised AIs. The team monitors authorised business signals, anticipates needs and risks, shares findings, and coordinates permitted Smart Tasks within configured permissions and approval rules.
 
 The customer-facing feature family is called **Smart Tasks**. A Smart Task may be deterministic automation, an AI-assisted action, or an AI-agent workflow. Customers should not need to understand the underlying implementation to use it.
 
@@ -32,9 +32,9 @@ The customer-facing feature family is called **Smart Tasks**. A Smart Task may b
 
 The plugin remains one WordPress installation. Paid tiers unlock hosted capabilities; they are not separate Pro plugin packages.
 
-### Free — Smart Invoices
+### Free — Smart Tasks
 
-The free product must be useful as a standalone invoicing tool, not merely a trial screen.
+The free product must be useful as a standalone invoicing tool, not merely a trial screen. Smart Tasks are the free tier's automation layer: deterministic tasks should run without AI where possible, and selected AI-assisted tasks may be offered with transparent, bounded hosted usage. Do not impose artificial limits on ordinary manual invoicing or deterministic local functionality.
 
 Planned capabilities:
 
@@ -48,7 +48,7 @@ Planned capabilities:
 - Payment instructions and supported payment links.
 - Basic recurring invoice configuration where supported by the canonical data model.
 - Basic email notifications and reminder schedules.
-- A small allowance of free Smart Tasks.
+- A useful set of Smart Tasks for routine invoicing work.
 
 Free Smart Tasks should prioritise low-cost, useful actions:
 
@@ -63,9 +63,9 @@ Free Smart Tasks should prioritise low-cost, useful actions:
 | Polish an invoice description | Short, bounded text generation | Small |
 | Improve a payment reminder's wording | Short, bounded text generation | Small |
 
-Free AI actions must be explicitly initiated, length-limited, metered server-side and constrained by a monthly allowance. Do not send full customer histories or entire invoice databases for simple writing tasks. No background LLM calls, image/PDF understanding, autonomous payment chasing or persistent AI conversation in the free tier.
+Any hosted AI used by a Free Smart Task must be task-specific, explicitly initiated, context-minimised and metered server-side. Do not send full customer histories or entire invoice databases for simple writing tasks. Free Smart Tasks do not become a general conversational assistant or a proactive autonomous team.
 
-### AI Assistant — hosted upgrade
+### Tier 1 — AI Assistant (hosted upgrade)
 
 AI Assistant is one AI. It is reactive: it responds when the user asks a question, requests help or initiates a Smart Task. It does not independently monitor the business, predict what needs doing or start work without a user request. The user remains in control of when and why the AI acts.
 
@@ -84,7 +84,7 @@ Planned Smart Tasks:
 
 The owner remains in control of financial decisions and consequential actions. AI suggestions must be reviewable, traceable to their source data and editable before they are committed or sent.
 
-### AI Team — advanced hosted upgrade
+### Tier 2 — AI Team (advanced hosted upgrade)
 
 AI Team is proactive and predictive. It is a team of specialised AIs that work together, monitor authorised business activity, identify patterns and emerging needs, anticipate issues and opportunities, and initiate or coordinate useful Smart Tasks within the business's configured rules and permissions. The team does not wait for the owner to ask about every task; it can bring important work to the owner's attention and carry out pre-authorised actions.
 
