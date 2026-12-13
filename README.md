@@ -113,6 +113,83 @@ AI Team is not simply a larger AI allowance or the same assistant with more tool
 - Payment processing fees are separate from plugin subscription pricing.
 - Avoid artificial limits on ordinary manual invoicing that make the free product unusable. Paid upgrades should sell meaningful automation and business outcomes.
 
+
+### 2.1 Automated Smart Tasks — Free foundation
+
+A Smart Task is a named, bounded unit of useful work with a trigger, clear rules, a defined outcome and an audit record. In Free, Smart Tasks are primarily **ordinary software automation, not AI agents**. They should run automatically when their trigger occurs, without consuming model tokens or requiring a hosted AI connection.
+
+The first release should favour event-driven tasks over frequent polling. A task runs when an invoice, payment, customer preference or relevant job/quote event changes. Scheduled checks should use one efficient queue or scheduled sweep, process only records that are due, and avoid repeatedly scanning unchanged records.
+
+| Smart Task ID | Trigger | Automated behaviour | Default execution |
+| --- | --- | --- | --- |
+| `invoice.readiness_check` | Invoice draft saved or user selects Send | Check customer details, invoice number, dates, line items, tax configuration, totals and required fields; return precise errors before issue | Local validation; zero tokens |
+| `invoice.from_accepted_quote` | Accepted quote becomes invoice-ready, or user selects Create invoice | Copy the accepted quote revision and authorised customer details into an invoice draft; preserve source IDs and quantities; recalculate and validate totals | Sorted data + deterministic code; zero tokens |
+| `invoice.from_completed_job` | Job marked complete, or user requests invoice draft | Prepare a draft from approved job/quote records, flag unpriced or unapproved work, and never invent labour, materials or rates | Sorted data + deterministic code; zero tokens |
+| `invoice.recurring_generation` | Configured recurring date arrives | Create the next draft from the approved recurring template, advance the schedule idempotently and flag changed customer/tax details | Local scheduler; zero tokens |
+| `invoice.duplicate_guard` | Draft saved or invoice prepared | Detect duplicate invoice numbers and likely duplicate invoices using customer, source job, date and amount; block exact conflicts and flag uncertain matches | Database constraints + rules; zero tokens |
+| `invoice.payment_state` | Verified payment event or manual payment entry | Recalculate paid amount, balance and paid/partial/overdue state from canonical payment records | Sorted contract + deterministic arithmetic; zero tokens |
+| `invoice.reminder_schedule` | Invoice approaches or passes its due date | Queue the configured reminder using an approved template; stop or defer when paid, disputed, void, suppressed, opted out or recently contacted | Date rules + template merge; zero tokens |
+| `invoice.overdue_escalation` | Configured overdue threshold reached | Flag the account, create an owner follow-up task and apply the business's escalation schedule; do not make legal threats or add fees automatically | Rules + notification; zero tokens |
+| `payment.exact_match` | New verified payment or reconciliation import | Match only when a unique exact reference and amount (plus applicable currency/account checks) identify one invoice; otherwise create a review suggestion | Deterministic matching; zero tokens |
+| `payment.match_review` | No unique exact match exists | Rank possible invoice matches using transparent amount, reference, customer and date signals; show reasons and confidence; never allocate an ambiguous payment automatically | Deterministic scoring; zero tokens |
+| `invoice.missing_information` | Draft validation fails or required source data changes | List missing fields and create a task or approved templated request to obtain them | Rules + template; zero tokens |
+| `receivables.digest` | User requests a report or configured weekly schedule | Aggregate totals, ageing buckets, due-soon and overdue counts, recent payments and exceptions from canonical records | SQL/domain aggregation + fixed template; zero tokens |
+| `invoice.change_watch` | Relevant customer, quote, job or tax details change before issue | Mark affected drafts for revalidation and show which source fields changed | Event comparison; zero tokens |
+
+**Important execution rules**
+
+- An automated task is not permission to make every possible change. Each task has a defined read/write scope and risk level.
+- Free may automatically perform reversible, low-risk actions such as validation, draft preparation, reminders already authorised by the business, status calculation and task creation.
+- Creating or sending an invoice, changing an issued invoice, allocating an uncertain payment, issuing a refund, applying a fee, writing off a balance or changing bank/payment details must follow the relevant approval and canonical-service rules.
+- Reminder schedules must respect customer communication preferences, suppression lists, disputes, payment events, business hours and frequency limits.
+- Exact payment matches may be applied only where the canonical payment contract explicitly permits it and the match is unique. All uncertain matches remain suggestions for a person.
+- Every run must be idempotent: the same event or scheduled window must not create duplicate invoices, reminders, allocations or notifications.
+- Store a compact receipt: task ID/version, trigger, canonical record IDs, actor or system identity, decision, outcome, timestamp and any approval. Do not store full AI prompts or customer records in routine task logs.
+- Sorted remains authoritative for invoices, payments, balances and state transitions. A WordPress screen or task result cannot declare a financial change successful until Sorted confirms it.
+
+### 2.2 Minimal-token intelligence design
+
+The goal is not to make every Smart Task "AI-powered". The goal is to deliver the outcome with the least expensive reliable method.
+
+**Execution ladder — stop as soon as the task is solved:**
+
+1. **Event and state check:** use the event payload, record version and idempotency key. If nothing relevant changed, do nothing.
+2. **Deterministic rules:** validate fields, calculate amounts, compare dates, apply thresholds, classify known states and match exact references in ordinary code.
+3. **Cached result:** reuse a still-valid result for the same record version, task version and relevant inputs. Invalidate it only when those inputs change.
+4. **Compact AI request, only if needed:** send a short, structured summary of the specific exception or text to improve — never the whole invoice database or full customer history.
+5. **Human approval or deterministic commit:** AI may explain, draft or rank. Domain code validates the result; the authorised user approves consequential actions; Sorted commits canonical financial changes.
+
+**Token-saving design requirements**
+
+- Prefer webhooks/domain events and change detection to repeated AI polling.
+- Batch independent low-risk text tasks into one bounded request where latency and privacy permit; do not create one model call per invoice line or customer.
+- Use templates for routine reminders and receipts. Call AI only when a user asks for custom wording or a genuinely unusual case needs explanation.
+- Use structured outputs with short field limits, fixed enums and concise reasons. Do not ask a model to reproduce data already held in the application.
+- Send IDs plus only the minimum authorised facts needed; fetch detailed records through the approved service only when a task genuinely requires them.
+- Cache by canonical record revision and task/prompt version. Never reuse a result after relevant source data, permissions or policy changes.
+- Avoid embeddings for exact invoice lookup, invoice-number search, arithmetic, date checks and payment matching. Indexed database queries and deterministic scoring are cheaper and more explainable.
+- Use one bounded analysis for a batch or period, not an autonomous chain of repeated model calls. Escalate when confidence is insufficient instead of asking the model to keep trying.
+- Enforce per-task input/output ceilings, tenant budgets, concurrency limits and server-side metering in Supercharged. Do not rely on WordPress UI limits.
+- If AI is unavailable, complete the deterministic portion and leave a clear review task. Never block invoicing or payment recording because an AI service is offline.
+
+### 2.3 How Smart Tasks differ by tier
+
+| Task behaviour | Free — Smart Tasks | Tier 1 — AI Assistant | Tier 2 — AI Team |
+| --- | --- | --- | --- |
+| Routine validation, calculations, reminders and recurring drafts | Runs automatically under configured rules | Included | Included |
+| User-requested explanation or custom wording | Templates and fixed explanations | One AI responds when asked | Team can delegate when appropriate |
+| Draft from a quote or completed job | Copies approved source data into a draft | Can interpret supplied notes and suggest missing line items for review | Can monitor eligible completed work and coordinate draft preparation |
+| Payment matching | Exact match and deterministic suggestions | Explains a selected ambiguous match when asked | Monitors exceptions and coordinates resolution |
+| Receivables reporting | Fixed factual digest | Answers questions and explains trends on request | Proactively identifies emerging risks and prepares forecasts |
+| Follow-up | Sends only pre-authorised rule/template reminders | Drafts or sends only when explicitly requested and permitted | Monitors and coordinates a policy-based sequence, escalating exceptions |
+| Initiation | Event or schedule rules only | User-initiated | Proactive within explicit permissions and approval policy |
+
+Free automation does not mean a free autonomous AI agent. Tier 1 adds one reactive intelligence layer; Tier 2 adds proactive monitoring, prediction, specialist coordination and controlled task initiation. The underlying deterministic Smart Task engine is shared across all three tiers.
+
+**Illustrative low-token example — overdue invoice:** a scheduled rule checks due date and canonical payment status (zero tokens), applies suppression and reminder history (zero tokens), then sends the approved reminder template (zero tokens). Only if the customer replies with an unusual message does an entitled AI service interpret that short message. A payment event then updates the canonical balance through deterministic code (zero tokens).
+
+**Status:** this catalogue defines the planned product behaviour. It does not claim these tasks are already implemented or that every cross-repository API is production-ready. Each task must be mapped to an implemented contract and pass its acceptance tests before being advertised as available.
+
 ---
 
 ## 3. Platform architecture and repository responsibilities
